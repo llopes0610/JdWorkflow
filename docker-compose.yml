@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: gmudv2_db
+    environment:
+      POSTGRES_USER: gmud
+      POSTGRES_PASSWORD: gmud
+      POSTGRES_DB: gmudv2
+    ports:
+      - "5432:5432"
+    volumes:
+      - gmudv2_pgdata:/var/lib/postgresql/data
+
+volumes:
+  gmudv2_pgdata:

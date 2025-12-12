@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  ADMIN
+  GERENTE
+  ANALISTA
+  LEITURA
+}
+
+enum GmudStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  DEPLOYING
+  IN_PROD
+  CLOSED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(ANALISTA)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  gmudsCreated Gmud[] @relation("gmud_created_by")
+  auditLogs    AuditLog[]
+}
+
+model Gmud {
+  id          String     @id @default(cuid())
+  clientName  String
+  clientCode  String
+  version     String     @default("1.0.0")
+  status      GmudStatus @default(DRAFT)
+
+  data        Json
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdById String
+  createdBy   User     @relation("gmud_created_by", fields: [createdById], references: [id])
+
+  versions    GmudVersion[]
+}
+
+model GmudVersion {
+  id          String   @id @default(cuid())
+  gmudId      String
+  gmud        Gmud     @relation(fields: [gmudId], references: [id], onDelete: Cascade)
+
+  version     String
+  description String
+  authorName  String
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  action    String
+  entity    String
+  entityId  String?
+  meta      Json?
+  createdAt DateTime @default(now())
+}

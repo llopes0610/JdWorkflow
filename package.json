@@ -1,0 +1,22 @@
+{
+  "name": "gmud-v2",
+  "private": true,
+  "workspaces": [
+    "jdworkflow"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.1",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.1",
+    "prisma": "^6.19.1"
+  }
+}
